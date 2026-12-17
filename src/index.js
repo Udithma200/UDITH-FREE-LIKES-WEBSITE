@@ -29,7 +29,6 @@ function getSriLankaParts(date = new Date()) {
   return Object.fromEntries(parts.map(p => [p.type, p.value]));
 }
 
-// Daily service day starts at 1:30 AM Sri Lanka time.
 function serviceDayKey(date = new Date()) {
   const p = getSriLankaParts(date);
 
@@ -53,7 +52,6 @@ function serviceDayKey(date = new Date()) {
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-// Read exact Chamaa API response fields.
 function extractLikesSummary(payload) {
   if (!payload || typeof payload !== "object") return null;
 
@@ -63,7 +61,6 @@ function extractLikesSummary(payload) {
 
   const values = [oldLikes, likesAdded, newLikes];
 
-  // Do not replace missing values with fake zeroes.
   if (!values.every(value =>
     (typeof value === "number" && Number.isFinite(value)) ||
     (typeof value === "string" && /^\d+$/.test(value))
@@ -78,7 +75,6 @@ function extractLikesSummary(payload) {
   };
 }
 
-// Chamaa API success indicator.
 function looksLikeUpstreamSuccess(payload) {
   return (
     payload &&
@@ -87,10 +83,14 @@ function looksLikeUpstreamSuccess(payload) {
   );
 }
 
-async function deleteProcessingClaim(env, dayKey, uid) {
+async function deleteProcessingClaim(env, dayKey, uid, deviceId) {
   await env.DB.prepare(
     "DELETE FROM claims WHERE day_key = ? AND uid = ? AND status = 'processing'"
   ).bind(dayKey, uid).run();
+
+  await env.DB.prepare(
+    "DELETE FROM device_claims WHERE day_key = ? AND device_id = ? AND uid = ?"
+  ).bind(dayKey, deviceId, uid).run();
 }
 
 async function sendLikes(request, env) {
@@ -116,6 +116,7 @@ async function sendLikes(request, env) {
 
   const uid = String(body.uid || "").trim();
   const server = String(body.server || "").trim().toUpperCase();
+  const deviceId = String(body.deviceId || "").trim();
 
   if (!/^[0-9]{6,20}$/.test(uid)) {
     return json({
@@ -129,10 +130,61 @@ async function sendLikes(request, env) {
     }, 400);
   }
 
+  if (!/^[a-zA-Z0-9-]{20,100}$/.test(deviceId)) {
+    return json({
+      message: "Device identification is missing. Please refresh the website."
+    }, 400);
+  }
+
   const dayKey = serviceDayKey();
   const now = new Date().toISOString();
 
-  // Reserve one daily slot and prevent duplicate UID claims.
+  // Check whether this UID has already claimed today.
+  const existingUid = await env.DB.prepare(
+    "SELECT status FROM claims WHERE day_key = ? AND uid = ?"
+  ).bind(dayKey, uid).first();
+
+  if (existingUid) {
+    return json({
+      message: "This UID has already claimed its free likes today. Please try again after the daily reset."
+    }, 409);
+  }
+
+  // Reserve this device for the current service day.
+  let deviceReservation;
+
+  try {
+    deviceReservation = await env.DB.prepare(`
+      INSERT INTO device_claims (day_key, device_id, uid, created_at)
+      SELECT ?, ?, ?, ?
+      WHERE NOT EXISTS (
+        SELECT 1 FROM device_claims
+        WHERE day_key = ? AND device_id = ?
+      )
+    `).bind(
+      dayKey,
+      deviceId,
+      uid,
+      now,
+      dayKey,
+      deviceId
+    ).run();
+
+  } catch (error) {
+    console.error("DEVICE_RESERVATION_ERROR", error);
+
+    return json({
+      message: "Could not check this device. Please try again."
+    }, 503);
+  }
+
+  if (!deviceReservation.meta || deviceReservation.meta.changes !== 1) {
+    return json({
+      message: "This phone has already claimed free likes today. Please try again after 1:30 AM."
+    }, 409);
+  }
+
+  // Reserve one of the 15 daily user slots.
   let reservation;
 
   try {
@@ -157,19 +209,27 @@ async function sendLikes(request, env) {
   } catch (error) {
     console.error("DATABASE_RESERVATION_ERROR", error);
 
+    await env.DB.prepare(
+      "DELETE FROM device_claims WHERE day_key = ? AND device_id = ? AND uid = ?"
+    ).bind(dayKey, deviceId, uid).run();
+
     return json({
       message: "Could not check the daily limit. Please try again."
     }, 503);
   }
 
   if (!reservation.meta || reservation.meta.changes !== 1) {
+    await env.DB.prepare(
+      "DELETE FROM device_claims WHERE day_key = ? AND device_id = ? AND uid = ?"
+    ).bind(dayKey, deviceId, uid).run();
+
     const existing = await env.DB.prepare(
       "SELECT status FROM claims WHERE day_key = ? AND uid = ?"
     ).bind(dayKey, uid).first();
 
     if (existing) {
       return json({
-        message: "This UID has already claimed its free likes today. Please try again after the daily reset."
+        message: "This UID has already claimed its free likes today."
       }, 409);
     }
 
@@ -210,7 +270,6 @@ async function sendLikes(request, env) {
       // Provider did not return valid JSON.
     }
 
-    // Safe diagnostic log: never log the API key or full request URL.
     console.log("UPSTREAM_DEBUG", JSON.stringify({
       httpStatus: response.status,
       contentType: response.headers.get("content-type"),
@@ -222,7 +281,7 @@ async function sendLikes(request, env) {
     }));
 
     if (!response.ok) {
-      await deleteProcessingClaim(env, dayKey, uid);
+      await deleteProcessingClaim(env, dayKey, uid, deviceId);
 
       return json({
         message: `Likes provider returned HTTP ${response.status}. Please try again later.`
@@ -230,20 +289,20 @@ async function sendLikes(request, env) {
     }
 
     if (!looksLikeUpstreamSuccess(payload)) {
-      await deleteProcessingClaim(env, dayKey, uid);
+      await deleteProcessingClaim(env, dayKey, uid, deviceId);
 
       return json({
-        message: "The likes provider did not confirm success. Please check the provider response."
+        message: "The likes provider did not confirm success. Please try again later."
       }, 502);
     }
 
     const likesSummary = extractLikesSummary(payload);
 
     if (!likesSummary) {
-      await deleteProcessingClaim(env, dayKey, uid);
+      await deleteProcessingClaim(env, dayKey, uid, deviceId);
 
       return json({
-        message: "The provider confirmed the request but returned an incomplete likes result."
+        message: "The provider returned an incomplete likes result."
       }, 502);
     }
 
@@ -260,7 +319,7 @@ async function sendLikes(request, env) {
     console.error("UPSTREAM_FETCH_ERROR", error);
 
     try {
-      await deleteProcessingClaim(env, dayKey, uid);
+      await deleteProcessingClaim(env, dayKey, uid, deviceId);
     } catch (dbError) {
       console.error("CLAIM_CLEANUP_ERROR", dbError);
     }
