@@ -1,139 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#070b1c">
-<title>UDITH FREE LIKES</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#070b1c;--panel:#101a35;--line:#263d70;--cyan:#14e6ff;--blue:#1677ff;--purple:#b72cff;--muted:#a8b7d8}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 0%,#18245a 0,#080d22 42%,#050817 100%);color:#fff;font-family:Inter,Arial,sans-serif;min-height:100vh}
-a{color:inherit;text-decoration:none}
-.topbar{height:76px;border-bottom:1px solid #273c75;background:#070b1ceF;display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - 1180px)/2));position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-style:italic;letter-spacing:-1px;font-size:23px}.crown{font-size:31px;filter:drop-shadow(0 0 9px #ffc928)}.brand span:last-child{background:linear-gradient(90deg,#fff,#12e7ff);background-clip:text;color:transparent}
-.nav{display:flex;gap:26px;color:#dce7ff;font-weight:700;font-size:14px}.nav a:hover{color:var(--cyan)}
-.online{border:1px solid #1263a5;border-radius:30px;padding:10px 15px;font-size:12px;color:#dffaff;background:#0a1930}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00ed83;box-shadow:0 0 10px #00ed83;margin-right:7px}
-.hero{max-width:1120px;margin:34px auto 0;padding:28px 20px 10px;text-align:center;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;width:440px;height:250px;left:50%;top:10px;transform:translateX(-50%);background:#762cff;filter:blur(115px);opacity:.22;pointer-events:none}
-.kicker{color:#e9dcff;font-weight:900;letter-spacing:3px;font-size:13px}.hero h1{font-size:clamp(39px,7vw,76px);line-height:.98;margin:14px 0 10px;font-weight:900;font-style:italic;letter-spacing:-3px;text-shadow:0 5px 35px #087bff55}.hero h1 span{display:block;background:linear-gradient(90deg,#18eaff,#4d8cff 55%,#d22dff);background-clip:text;color:transparent}.hero p{color:#d0dcfa;font-size:clamp(14px,2vw,19px);margin:0}
-.main{width:min(900px,calc(100% - 28px));margin:28px auto 0;padding:28px;border:2px solid transparent;border-radius:28px;background:linear-gradient(#0b1530,#0b1530) padding-box,linear-gradient(120deg,#00eaff,#287bff,#b52bff) border-box;box-shadow:0 0 45px #0b75ff28}
-.section-title{text-align:center;margin:0;font-size:clamp(27px,5vw,42px);font-weight:900;font-style:italic}.section-title span{color:var(--cyan)}.sub{text-align:center;color:#b9c9e9;margin:8px 0 24px;font-size:14px}
-.formbox{background:#070f25;border:1px solid #1d315d;border-radius:20px;padding:22px}
-.field{margin-bottom:18px}.field label{display:block;font-weight:800;margin:0 0 9px;font-size:14px;color:#f4f7ff}
-input,select{width:100%;height:54px;border-radius:13px;border:1px solid #2c477d;background:#050b1b;color:#fff;padding:0 16px;font:600 15px Inter,Arial;outline:none}
-input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #14e6ff18}input::placeholder{color:#7183a8}
-.send{width:100%;height:58px;border:0;border-radius:15px;color:#fff;font-size:17px;font-weight:900;font-style:italic;letter-spacing:.3px;background:linear-gradient(100deg,#08d9ef,#0874ff);box-shadow:0 8px 24px #087dff45;cursor:pointer;transition:.2s}
-.send:hover{transform:translateY(-2px);filter:brightness(1.1)}.send:disabled{opacity:.55;cursor:wait;transform:none}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}.stat{border:1px solid #2b477c;border-radius:15px;background:#081329;padding:15px;text-align:center}.stat strong{display:block;font-size:27px;color:var(--cyan)}.stat span{font-size:12px;color:#c1cde5}
-.reset{text-align:center;color:#ffdc39;font-size:13px;font-weight:800;margin:16px 0 0}
-.notice{display:none;margin-top:14px;padding:13px 15px;border-radius:12px;font-size:13px;line-height:1.5;background:#122343;border:1px solid #31548a;color:#e7f3ff}.notice.show{display:block}
-.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.result-cell{background:#071329;border:1px solid #2b477c;border-radius:12px;padding:13px 7px;text-align:center}
-.result-cell small{display:block;color:#a8b7d8;font-size:10px;font-weight:800;letter-spacing:.5px}
-.result-cell b{display:block;color:#20e7ff;font-size:clamp(19px,4vw,27px);margin-top:7px}
-.vip-wrap{width:min(760px,calc(100% - 36px));margin:22px auto 25px}
-.vip{position:relative;display:flex;align-items:center;justify-content:center;gap:15px;text-align:center;padding:17px 20px;border:2px solid #c34bff;border-radius:19px;background:linear-gradient(100deg,#210b43,#39105b 48%,#160c3d);box-shadow:0 0 24px #a72dff70,inset 0 0 20px #9d2cff25;transition:.2s}
-.vip:hover{transform:translateY(-2px);box-shadow:0 0 34px #c23cff9c}.vip .gem{font-size:30px}.vip strong{font-size:clamp(17px,3.6vw,25px);font-style:italic;font-weight:900}.vip small{display:block;color:#ead8ff;font-size:12px;margin-top:4px}.vip .arrow{font-size:25px;color:#fff}
-.features{border-top:1px solid #24365e;border-bottom:1px solid #24365e;background:#080e20;display:flex;justify-content:center;gap:0;padding:18px 10px;margin-top:30px}.feature{width:25%;max-width:230px;text-align:center;border-right:1px solid #31436a;font-size:12px;color:#dce6fb}.feature:last-child{border:0}.feature b{display:block;font-size:20px;margin-bottom:5px}
-footer{text-align:center;color:#8494b7;font-size:12px;padding:22px 12px 28px}
-@media(max-width:650px){.topbar{height:65px;padding:0 16px}.brand{font-size:18px}.crown{font-size:25px}.nav{display:none}.online{font-size:11px;padding:8px 11px}.hero{margin-top:20px;padding-top:22px}.main{padding:17px;border-radius:22px;margin-top:22px}.formbox{padding:16px}.stats{gap:9px}.stat{padding:12px 6px}.stat strong{font-size:23px}.vip{gap:9px;padding:15px 10px}.vip .gem{font-size:24px}.features{flex-wrap:wrap;row-gap:17px}.feature{width:50%;max-width:none}.feature:nth-child(2){border:0}.feature:nth-child(3),.feature:nth-child(4){padding-top:5px}}
-</style>
-</head>
-<body>
-<header class="topbar">
-  <a class="brand" href="#"><span class="crown">👑</span><span>UDITH<br>FREE LIKES</span></a>
-  <nav class="nav"><a href="#home">⌂ Home</a><a href="#about">★ About</a><a href="#support">☏ Support</a></nav>
-  <div class="online"><i class="dot"></i>Live Online</div>
-</header>
-
-<section class="hero" id="home">
-  <div class="kicker">✦ FREE FIRE COMMUNITY ✦</div>
-  <h1>UDITH <span>FREE LIKES</span></h1>
-  <p>Get your Free Fire likes daily!</p>
-</section>
-
-<main class="main">
-  <h2 class="section-title">🔥 FREE <span>LIKES</span></h2>
-  <p class="sub">Send your daily free likes · 1 claim per UID per day</p>
-
-  <div class="formbox">
-    <form id="likesForm">
-      <div class="field">
-        <label for="uid">👤 &nbsp;Enter Player UID</label>
-        <input id="uid" name="uid" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Enter your UID..." required>
-      </div>
-      <div class="field">
-        <label for="server">🌐 &nbsp;Select Server</label>
-        <select id="server" name="server">
-          <option value="SG">🇸🇬 Singapore (SG)</option>
-        </select>
-      </div>
-      <button class="send" id="sendBtn" type="submit">➤ &nbsp; SEND FREE LIKES</button>
-    </form>
-    <div class="notice" id="notice" role="status" aria-live="polite"></div>
-    <div class="notice" id="apiResult" aria-live="polite" style="display:none">
-      <strong>🔥 LIKES RESULT</strong>
-      <div class="result-grid">
-        <div class="result-cell"><small>OLD LIKES</small><b id="oldLikes">—</b></div>
-        <div class="result-cell"><small>LIKES ADDED</small><b id="addedLikes">—</b></div>
-        <div class="result-cell"><small>NEW LIKES</small><b id="newLikes">—</b></div>
-      </div>
-    </div>
-    <div class="stats">
-      <div class="stat"><strong>15</strong><span>Daily Users Limit</span></div>
-      <div class="stat"><strong>1</strong><span>Claim Per UID</span></div>
-    </div>
-    <p class="reset">🕒 Daily Reset: 1:30 AM (Sri Lanka Time)</p>
-  </div>
-</main>
-
-<div class="vip-wrap">
-  <a class="vip" href="https://likes.storeudith.workers.dev" target="_blank" rel="noopener noreferrer">
-    <span class="gem">💎</span>
-    <span><strong>LIKES 200 SEND <span style="color:#ffd735">(VIP)</span></strong><small>Get 200 Likes with VIP Service</small></span>
-    <span class="arrow">›</span>
-  </a>
-</div>
-
-<section class="features" id="about">
-  <div class="feature"><b>🛡️</b>Safe & Secure</div>
-  <div class="feature"><b>⚡</b>Fast Processing</div>
-  <div class="feature" id="support"><b>🎧</b>Support</div>
-  <div class="feature"><b>❤️</b>For Free Fire Players</div>
-</section>
-<footer>© 2026 UDITH FREE LIKES · Made with ❤️ for Free Fire Community</footer>
 
 <script>
-/*
-  FRONTEND NOTE:
-  This page deliberately does NOT contain your private API key.
-  Connect a Cloudflare Worker backend at /api/send. The backend must:
-  1) validate UID and server,
-  2) enforce 1 claim per UID per Sri Lanka calendar day,
-  3) enforce the global limit of 15 successful users per day,
-  4) call the upstream likes API using a secret stored as a Worker secret,
-  5) save successful claims in D1 only after the upstream API confirms success.
-*/
 const form = document.getElementById('likesForm');
 const btn = document.getElementById('sendBtn');
 const notice = document.getElementById('notice');
 const apiResult = document.getElementById('apiResult');
-function showApiResult(summary){
+
+function showApiResult(summary) {
   document.getElementById('oldLikes').textContent =
-    summary.oldLikes == null ? 'N/A' : Number(summary.oldLikes).toLocaleString();
+    summary.oldLikes == null
+      ? 'N/A'
+      : Number(summary.oldLikes).toLocaleString();
+
   document.getElementById('addedLikes').textContent =
-    summary.addedLikes == null ? 'N/A' : Number(summary.addedLikes).toLocaleString();
+    summary.likesAdded == null
+      ? 'N/A'
+      : Number(summary.likesAdded).toLocaleString();
+
   document.getElementById('newLikes').textContent =
-    summary.newLikes == null ? 'N/A' : Number(summary.newLikes).toLocaleString();
+    summary.newLikes == null
+      ? 'N/A'
+      : Number(summary.newLikes).toLocaleString();
+
   apiResult.style.display = 'block';
   apiResult.classList.add('show');
 }
 
-function showNotice(message, isError=false){
+function showNotice(message, isError = false) {
   notice.textContent = message;
   notice.style.borderColor = isError ? '#b94c65' : '#31548a';
   notice.style.background = isError ? '#351526' : '#122343';
@@ -142,16 +34,18 @@ function showNotice(message, isError=false){
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
+
   const uid = document.getElementById('uid').value.trim();
   const server = document.getElementById('server').value;
 
-  if(!/^[0-9]{6,20}$/.test(uid)){
+  if (!/^[0-9]{6,20}$/.test(uid)) {
     showNotice('Please enter a valid numeric Player UID.', true);
     return;
   }
 
   btn.disabled = true;
   btn.textContent = 'PLEASE WAIT...';
+
   notice.classList.remove('show');
   apiResult.style.display = 'none';
   apiResult.classList.remove('show');
@@ -159,29 +53,44 @@ form.addEventListener('submit', async (event) => {
   try {
     const response = await fetch('/api/send', {
       method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({uid, server})
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ uid, server })
     });
+
     const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      showNotice(
+        data.message || 'Request could not be completed. Please try again later.',
+        true
+      );
+      return;
+    }
 
     if (data.likesSummary) {
       showApiResult(data.likesSummary);
-    } else if (response.ok) {
-      showNotice('Likes request succeeded, but the API response did not include recognizable old / added / new likes fields. Please share a sample API response so the field names can be matched.', true);
+    } else {
+      showNotice(
+        'The API response did not include the likes result.',
+        true
+      );
       return;
     }
-    if(!response.ok){
-      showNotice(data.message || 'Request could not be completed. Please try again later.', true);
-      return;
-    }
-    showNotice(data.message || 'Request received. Check the API response below.');
+
+    showNotice(
+      data.message || 'Likes request completed successfully.'
+    );
+
   } catch (error) {
-    showNotice('The likes service is not connected yet. Please configure the secure Cloudflare Worker API first.', true);
+    showNotice(
+      'The likes service is not connected. Please try again later.',
+      true
+    );
   } finally {
     btn.disabled = false;
     btn.innerHTML = '➤ &nbsp; SEND FREE LIKES';
   }
 });
 </script>
-</body>
-  </html>
