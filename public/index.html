@@ -5,6 +5,14 @@ const btn = document.getElementById('sendBtn');
 const notice = document.getElementById('notice');
 const apiResult = document.getElementById('apiResult');
 
+// Generate and save a unique browser Device ID
+let deviceId = localStorage.getItem('udith_free_likes_device_id');
+
+if (!deviceId) {
+  deviceId = crypto.randomUUID();
+  localStorage.setItem('udith_free_likes_device_id', deviceId);
+}
+
 function showApiResult(summary) {
   document.getElementById('oldLikes').textContent =
     summary.oldLikes == null
@@ -56,7 +64,7 @@ form.addEventListener('submit', async (event) => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ uid, server })
+      body: JSON.stringify({ uid, server, deviceId })
     });
 
     const data = await response.json().catch(() => ({}));
