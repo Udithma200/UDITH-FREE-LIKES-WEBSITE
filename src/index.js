@@ -29,6 +29,7 @@ function getSriLankaParts(date = new Date()) {
   return Object.fromEntries(parts.map(p => [p.type, p.value]));
 }
 
+// Daily service day starts at 1:30 AM Sri Lanka time.
 function serviceDayKey(date = new Date()) {
   const p = getSriLankaParts(date);
 
@@ -52,24 +53,44 @@ function serviceDayKey(date = new Date()) {
   return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-// Exact response fields from Chamaa API
+// Read exact Chamaa API response fields.
 function extractLikesSummary(payload) {
   if (!payload || typeof payload !== "object") return null;
 
+  const oldLikes = payload.LikesBeforeCommand;
+  const likesAdded = payload.LikesGivenByAPI;
+  const newLikes = payload.LikesAfterCommand;
+
+  const values = [oldLikes, likesAdded, newLikes];
+
+  // Do not replace missing values with fake zeroes.
+  if (!values.every(value =>
+    (typeof value === "number" && Number.isFinite(value)) ||
+    (typeof value === "string" && /^\d+$/.test(value))
+  )) {
+    return null;
+  }
+
   return {
-    oldLikes: Number(payload.LikesBeforeCommand ?? 0),
-    likesAdded: Number(payload.LikesGivenByAPI ?? 0),
-    newLikes: Number(payload.LikesAfterCommand ?? 0)
+    oldLikes: Number(oldLikes),
+    likesAdded: Number(likesAdded),
+    newLikes: Number(newLikes)
   };
 }
 
-// Chamaa API confirms success using status: 1
+// Chamaa API success indicator.
 function looksLikeUpstreamSuccess(payload) {
   return (
     payload &&
     typeof payload === "object" &&
     Number(payload.status) === 1
   );
+}
+
+async function deleteProcessingClaim(env, dayKey, uid) {
+  await env.DB.prepare(
+    "DELETE FROM claims WHERE day_key = ? AND uid = ? AND status = 'processing'"
+  ).bind(dayKey, uid).run();
 }
 
 async function sendLikes(request, env) {
@@ -97,11 +118,15 @@ async function sendLikes(request, env) {
   const server = String(body.server || "").trim().toUpperCase();
 
   if (!/^[0-9]{6,20}$/.test(uid)) {
-    return json({ message: "Please enter a valid numeric Player UID." }, 400);
+    return json({
+      message: "Please enter a valid numeric Player UID."
+    }, 400);
   }
 
   if (server !== "SG") {
-    return json({ message: "This server is not available." }, 400);
+    return json({
+      message: "This server is not available."
+    }, 400);
   }
 
   const dayKey = serviceDayKey();
@@ -128,7 +153,10 @@ async function sendLikes(request, env) {
       dayKey,
       uid
     ).run();
+
   } catch (error) {
+    console.error("DATABASE_RESERVATION_ERROR", error);
+
     return json({
       message: "Could not check the daily limit. Please try again."
     }, 503);
@@ -173,38 +201,54 @@ async function sendLikes(request, env) {
     const rawText = await response.text();
 
     let payload = null;
+    let isJson = false;
 
     try {
       payload = JSON.parse(rawText);
-    } catch {}
+      isJson = true;
+    } catch {
+      // Provider did not return valid JSON.
+    }
 
-    if (!response.ok || !looksLikeUpstreamSuccess(payload)) {
-      await env.DB.prepare(
-        "DELETE FROM claims WHERE day_key = ? AND uid = ? AND status = 'processing'"
-      ).bind(dayKey, uid).run();
+    // Safe diagnostic log: never log the API key or full request URL.
+    console.log("UPSTREAM_DEBUG", JSON.stringify({
+      httpStatus: response.status,
+      contentType: response.headers.get("content-type"),
+      isJson,
+      apiStatus: payload?.status ?? null,
+      hasOldLikes: payload?.LikesBeforeCommand !== undefined,
+      hasAddedLikes: payload?.LikesGivenByAPI !== undefined,
+      hasNewLikes: payload?.LikesAfterCommand !== undefined
+    }));
 
-      const safeMessage =
-        payload && typeof payload.message === "string"
-          ? payload.message.slice(0, 180)
-          : "The likes provider did not confirm success. Please try again later.";
+    if (!response.ok) {
+      await deleteProcessingClaim(env, dayKey, uid);
 
-      return json({ message: safeMessage }, 502);
+      return json({
+        message: `Likes provider returned HTTP ${response.status}. Please try again later.`
+      }, 502);
+    }
+
+    if (!looksLikeUpstreamSuccess(payload)) {
+      await deleteProcessingClaim(env, dayKey, uid);
+
+      return json({
+        message: "The likes provider did not confirm success. Please check the provider response."
+      }, 502);
     }
 
     const likesSummary = extractLikesSummary(payload);
 
     if (!likesSummary) {
-      await env.DB.prepare(
-        "DELETE FROM claims WHERE day_key = ? AND uid = ? AND status = 'processing'"
-      ).bind(dayKey, uid).run();
+      await deleteProcessingClaim(env, dayKey, uid);
 
       return json({
-        message: "The likes provider returned an invalid result."
+        message: "The provider confirmed the request but returned an incomplete likes result."
       }, 502);
     }
 
     await env.DB.prepare(
-      "UPDATE claims SET status = 'success' WHERE day_key = ? AND uid = ?"
+      "UPDATE claims SET status = 'success' WHERE day_key = ? AND uid = ? AND status = 'processing'"
     ).bind(dayKey, uid).run();
 
     return json({
@@ -213,9 +257,13 @@ async function sendLikes(request, env) {
     }, 200);
 
   } catch (error) {
-    await env.DB.prepare(
-      "DELETE FROM claims WHERE day_key = ? AND uid = ? AND status = 'processing'"
-    ).bind(dayKey, uid).run();
+    console.error("UPSTREAM_FETCH_ERROR", error);
+
+    try {
+      await deleteProcessingClaim(env, dayKey, uid);
+    } catch (dbError) {
+      console.error("CLAIM_CLEANUP_ERROR", dbError);
+    }
 
     return json({
       message: "The likes service is temporarily unavailable. Please try again later."
@@ -232,7 +280,9 @@ export default {
     }
 
     if (url.pathname.startsWith("/api/")) {
-      return json({ message: "API route not found." }, 404);
+      return json({
+        message: "API route not found."
+      }, 404);
     }
 
     return env.ASSETS.fetch(request);
