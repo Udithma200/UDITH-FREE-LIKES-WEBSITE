@@ -1,16 +1,390 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d1b">
+<title>UDITH FREE LIKES</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #090d1b;
+  --panel: #111a2d;
+  --line: #263550;
+  --text: #f4f7ff;
+  --muted: #9baac4;
+  --cyan: #37d7e8;
+  --blue: #547bff;
+  --green: #36d69a;
+  --red: #ff607d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 25px 15px;
+  background:
+    radial-gradient(ellipse at top, #17264b 0%, transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 460px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 15px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  color: #07101e;
+  font-size: 30px;
+  font-weight: 900;
+  box-shadow: 0 8px 35px #37d7e844;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.header h1 span {
+  color: var(--cyan);
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 9px;
+}
+
+.card {
+  background: rgba(17, 26, 45, .96);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 23px;
+  box-shadow: 0 18px 55px #0007;
+}
+
+.section-title {
+  font-size: 17px;
+  font-weight: 800;
+  margin: 0 0 7px;
+}
+
+.description {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 23px;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  color: #cbd7ed;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+input, select {
+  width: 100%;
+  height: 51px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+  background: #0b1324;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 19px;
+}
+
+input:focus, select:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px #37d7e81c;
+}
+
+input::placeholder {
+  color: #66758f;
+}
+
+select option {
+  background: #111a2d;
+}
+
+.send-btn {
+  width: 100%;
+  height: 53px;
+  border: 0;
+  border-radius: 13px;
+  background: linear-gradient(110deg, var(--cyan), var(--blue));
+  color: #07101e;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.send-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.send-btn:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.notice {
+  display: none;
+  padding: 13px;
+  margin-top: 17px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #122343;
+  color: #eaf3ff;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.notice.show {
+  display: block;
+}
+
+.result {
+  display: none;
+  margin-top: 20px;
+}
+
+.result.show {
+  display: block;
+}
+
+.result-title {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.result-box {
+  background: #0b1426;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 13px 7px;
+  text-align: center;
+  min-width: 0;
+}
+
+.result-box span {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  margin-bottom: 9px;
+  letter-spacing: .3px;
+}
+
+.result-box strong {
+  display: block;
+  color: var(--cyan);
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.result-box:nth-child(2) strong {
+  color: var(--green);
+}
+
+.vip-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 49px;
+  margin-top: 16px;
+  border-radius: 12px;
+  text-decoration: none;
+  color: white;
+  background: linear-gradient(110deg, #7947d8, #b34dce);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .4px;
+}
+
+.info {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+  margin-top: 18px;
+}
+
+.footer {
+  text-align: center;
+  color: #66758f;
+  font-size: 10px;
+  margin-top: 22px;
+}
+
+@media (max-width: 360px) {
+  .card {
+    padding: 17px;
+  }
+
+  .result-box strong {
+    font-size: 14px;
+  }
+
+  .header h1 {
+    font-size: 23px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <header class="header">
+    <div class="logo">U</div>
+    <h1>UDITH <span>FREE LIKES</span></h1>
+    <div class="subtitle">FREE FIRE DAILY LIKES SERVICE</div>
+  </header>
+
+  <section class="card">
+
+    <h2 class="section-title">🔥 Get Free Likes</h2>
+
+    <p class="description">
+      Enter your Free Fire Player UID below and receive your free likes.
+    </p>
+
+    <form id="likesForm">
+
+      <label for="uid">PLAYER UID</label>
+      <input
+        type="text"
+        id="uid"
+        placeholder="Enter your Player UID"
+        inputmode="numeric"
+        autocomplete="off"
+        maxlength="20"
+        required
+      >
+
+      <label for="server">SELECT SERVER</label>
+      <select id="server" required>
+        <option value="SG">Singapore (SG)</option>
+      </select>
+
+      <button class="send-btn" id="sendBtn" type="submit">
+        ➤ &nbsp; SEND FREE LIKES
+      </button>
+
+    </form>
+
+    <div class="notice" id="notice" role="status"></div>
+
+    <div class="result" id="apiResult">
+      <div class="result-title">✅ API RESULT</div>
+
+      <div class="result-grid">
+
+        <div class="result-box">
+          <span>OLD LIKES</span>
+          <strong id="oldLikes">0</strong>
+        </div>
+
+        <div class="result-box">
+          <span>LIKES ADDED</span>
+          <strong id="addedLikes">0</strong>
+        </div>
+
+        <div class="result-box">
+          <span>NEW LIKES</span>
+          <strong id="newLikes">0</strong>
+        </div>
+
+      </div>
+    </div>
+
+    <a
+      class="vip-link"
+      href="https://likes.storeudith.workers.dev"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      💎 &nbsp; LIKES 200 SEND (VIP)
+    </a>
+
+    <div class="info">
+      Daily Limit: 15 Claims<br>
+      One Claim Per UID and Device Each Service Day<br>
+      Daily Reset: 1:30 AM Sri Lanka Time
+    </div>
+
+  </section>
+
+  <footer class="footer">
+    © 2026 UDITH FREE LIKES · All Rights Reserved
+  </footer>
+
+</main>
+
 <script>
 const form = document.getElementById('likesForm');
 const btn = document.getElementById('sendBtn');
 const notice = document.getElementById('notice');
 const apiResult = document.getElementById('apiResult');
 
-// Generate and save a unique browser Device ID
-let deviceId = localStorage.getItem('udith_free_likes_device_id');
+// Create and save browser Device ID
+let deviceId;
 
-if (!deviceId) {
+try {
+  deviceId = localStorage.getItem('udith_free_likes_device_id');
+
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    localStorage.setItem('udith_free_likes_device_id', deviceId);
+  }
+} catch (error) {
   deviceId = crypto.randomUUID();
-  localStorage.setItem('udith_free_likes_device_id', deviceId);
 }
 
 function showApiResult(summary) {
@@ -64,7 +438,11 @@ form.addEventListener('submit', async (event) => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ uid, server, deviceId })
+      body: JSON.stringify({
+        uid,
+        server,
+        deviceId
+      })
     });
 
     const data = await response.json().catch(() => ({}));
@@ -102,3 +480,6 @@ form.addEventListener('submit', async (event) => {
   }
 });
 </script>
+
+</body>
+</html>
